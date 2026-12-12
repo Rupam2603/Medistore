@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.size.Size
 import coil.transform.Transformation
@@ -813,7 +814,7 @@ fun StoreScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             }
         }
 
-        items(vm.products, key = { it.id }) { product ->
+        items(vm.products, key = { it.id }, contentType = { "product" }) { product ->
             ProductCard(
                 product = product,
                 isWholesale = isWholesale,
@@ -1299,6 +1300,9 @@ private fun SeamlessProductImage(
     val request = remember(imageUrl) {
         ImageRequest.Builder(context)
             .data(imageUrl)
+            .crossfade(120)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .diskCachePolicy(CachePolicy.ENABLED)
             .transformations(BorderWhiteFadeTransformation)
             .build()
     }

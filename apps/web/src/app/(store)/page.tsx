@@ -148,6 +148,8 @@ export default function RetailStorePage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const wellBeingScrollRef = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [visibleAllCount, setVisibleAllCount] = useState(30);
   const [cart, setCart] = useState<any>(null);
   const [couponInput, setCouponInput] = useState('');
   const [rxDoctor, setRxDoctor] = useState('');
@@ -158,15 +160,18 @@ export default function RetailStorePage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const loadCatalogue = async () => {
+  const loadCatalogue = async (searchTerm = debouncedQuery) => {
     try {
-      const params = new URLSearchParams({ storefront: 'RETAIL', limit: '100' });
-      if (query.trim()) params.set('q', query.trim());
+      const params = new URLSearchParams({ storefront: 'RETAIL', limit: '500' });
+      if (searchTerm.trim()) params.set('q', searchTerm.trim());
       if (selectedCategory !== 'ALL') params.set('category', selectedCategory);
       const data = await apiFetch<{ products: Product[] }>(`/catalogue/products?${params.toString()}`);
       setProducts(data.products);
-      if (selectedCategory === 'ALL' && !query.trim()) {
+      if (selectedCategory === 'ALL' && !searchTerm.trim()) {
         setAllProducts(data.products);
+        try {
+          localStorage.setItem('subhone_retail_cache_v1', JSON.stringify(data.products.slice(0, 60)));
+        } catch {}
       }
     } catch (err: any) {
       console.error(err);
@@ -179,6 +184,9 @@ export default function RetailStorePage() {
     try {
       const data = await apiFetch<{ banners: PromoBannerItem[] }>('/catalogue/banners');
       setBanners(data.banners);
+      try {
+        localStorage.setItem('subhone_banners_cache_v1', JSON.stringify(data.banners));
+      } catch {}
     } catch {}
   };
 
@@ -206,12 +214,36 @@ export default function RetailStorePage() {
   };
 
   useEffect(() => {
+    try {
+      const cachedProds = localStorage.getItem('subhone_retail_cache_v1');
+      if (cachedProds) {
+        const parsed = JSON.parse(cachedProds);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProducts(parsed);
+          setAllProducts(parsed);
+          setLoadingCatalogue(false);
+        }
+      }
+      const cachedBanners = localStorage.getItem('subhone_banners_cache_v1');
+      if (cachedBanners) {
+        const parsedB = JSON.parse(cachedBanners);
+        if (Array.isArray(parsedB)) setBanners(parsedB);
+      }
+    } catch {}
     loadBanners();
   }, []);
 
   useEffect(() => {
-    loadCatalogue();
-  }, [selectedCategory, query, user]);
+    const t = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  useEffect(() => {
+    setVisibleAllCount(30);
+    loadCatalogue(debouncedQuery);
+  }, [selectedCategory, debouncedQuery, user]);
 
   // Automatic live sync with Admin catalogue & banners without page reload
   useEffect(() => {
@@ -670,9 +702,22 @@ export default function RetailStorePage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-              {products.map((p) => renderProductCard(p))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+                {products.slice(0, visibleAllCount).map((p) => renderProductCard(p))}
+              </div>
+              {products.length > visibleAllCount && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleAllCount((c) => c + 30)}
+                    className="rounded-2xl border border-slate-300/80 bg-white/90 px-6 py-2.5 text-xs font-semibold text-slate-800 shadow-sm hover:bg-white transition"
+                  >
+                    Load More Products ({products.length - visibleAllCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
       ) : (
@@ -883,8 +928,19 @@ export default function RetailStorePage() {
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-              {products.map((p) => renderProductCard(p))}
+              {products.slice(0, visibleAllCount).map((p) => renderProductCard(p))}
             </div>
+            {products.length > visibleAllCount && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleAllCount((c) => c + 30)}
+                  className="rounded-2xl border border-slate-300/80 bg-white/90 px-6 py-2.5 text-xs font-semibold text-slate-800 shadow-sm hover:bg-white transition"
+                >
+                  Load More Products ({products.length - visibleAllCount} remaining)
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Section 6: Service Assurance & Dispatch Hub Near You */}

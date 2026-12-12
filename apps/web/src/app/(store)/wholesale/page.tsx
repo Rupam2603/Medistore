@@ -36,7 +36,7 @@ export default function WholesalePortalPage() {
     try {
       const [bRes, pRes, cRes] = await Promise.all([
         apiFetch<{ wholesaleBuyer: any }>('/wholesale/me').catch(() => ({ wholesaleBuyer: null })),
-        apiFetch<{ products: any[] }>('/catalogue/products?storefront=WHOLESALE&limit=100'),
+        apiFetch<{ products: any[] }>('/catalogue/products?storefront=WHOLESALE&limit=500'),
         apiFetch<{ cart: any }>('/cart?storefront=WHOLESALE').catch(() => ({ cart: null })),
       ]);
       setBuyer(bRes.wholesaleBuyer);

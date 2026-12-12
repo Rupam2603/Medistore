@@ -152,11 +152,11 @@ router.get(
     if (q && q.trim()) {
       const term = q.trim();
       where.OR = [
-        { name: { contains: term } },
-        { sku: { contains: term } },
-        { brandName: { contains: term } },
-        { genericName: { contains: term } },
-        { manufacturer: { contains: term } },
+        { name: { contains: term, mode: 'insensitive' } },
+        { sku: { contains: term, mode: 'insensitive' } },
+        { brandName: { contains: term, mode: 'insensitive' } },
+        { genericName: { contains: term, mode: 'insensitive' } },
+        { manufacturer: { contains: term, mode: 'insensitive' } },
       ];
     }
 
@@ -806,14 +806,14 @@ router.get('/staff', requireAuth, requireRole('SUPER_ADMIN', 'MANAGER'), async (
   if (q && q.trim()) {
     const term = q.trim();
     where.OR = [
-      { name: { contains: term } },
-      { mobile: { contains: term } },
-      { email: { contains: term } },
-      { staffProfile: { is: { employeeCode: { contains: term } } } },
-      { staffProfile: { is: { department: { contains: term } } } },
-      { staffProfile: { is: { partnerAgency: { contains: term } } } },
-      { staffProfile: { is: { vehicleNumber: { contains: term } } } },
-      { staffProfile: { is: { assignedZones: { contains: term } } } },
+      { name: { contains: term, mode: 'insensitive' } },
+      { mobile: { contains: term, mode: 'insensitive' } },
+      { email: { contains: term, mode: 'insensitive' } },
+      { staffProfile: { is: { employeeCode: { contains: term, mode: 'insensitive' } } } },
+      { staffProfile: { is: { department: { contains: term, mode: 'insensitive' } } } },
+      { staffProfile: { is: { partnerAgency: { contains: term, mode: 'insensitive' } } } },
+      { staffProfile: { is: { vehicleNumber: { contains: term, mode: 'insensitive' } } } },
+      { staffProfile: { is: { assignedZones: { contains: term, mode: 'insensitive' } } } },
     ];
   }
 

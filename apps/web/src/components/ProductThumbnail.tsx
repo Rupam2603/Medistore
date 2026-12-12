@@ -26,6 +26,7 @@ export function ProductThumbnail({ src, alt, className = 'h-36 w-full' }: Produc
         alt={alt}
         className="h-full w-full object-contain mix-blend-multiply"
         loading="lazy"
+        decoding="async"
       />
     </div>
   );

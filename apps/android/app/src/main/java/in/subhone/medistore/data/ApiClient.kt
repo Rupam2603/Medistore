@@ -141,7 +141,7 @@ class ApiClient(context: Context) {
     }
 
     suspend fun getProducts(storefront: String, query: String, category: String): List<ProductItem> {
-        val params = mutableListOf("storefront=${encode(storefront)}", "limit=100")
+        val params = mutableListOf("storefront=${encode(storefront)}", "limit=300")
         if (query.isNotBlank()) params.add("q=${encode(query.trim())}")
         if (category != "ALL") params.add("category=${encode(category)}")
         val res = requestJson("/catalogue/products?${params.joinToString("&")}")

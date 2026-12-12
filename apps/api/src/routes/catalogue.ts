@@ -25,7 +25,7 @@ router.get('/products', optionalAuth, async (req, res) => {
   } = req.query as Record<string, string>;
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
-  const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 100));
+  const limitNum = Math.min(500, Math.max(1, parseInt(limit, 10) || 250));
 
   const user = req.user;
   const isStaff = user && ['SUPER_ADMIN', 'MANAGER', 'PHARMACIST', 'INVENTORY_STAFF', 'BILLING_STAFF', 'SALESPERSON'].includes(user.role);
@@ -47,7 +47,7 @@ router.get('/products', optionalAuth, async (req, res) => {
     where.category = aliases ? { in: aliases } : category;
   }
   if (brand) {
-    where.brandName = { contains: brand };
+    where.brandName = { contains: brand, mode: 'insensitive' };
   }
   if (prescriptionRequired === 'true') {
     where.prescriptionRequired = true;
@@ -57,14 +57,14 @@ router.get('/products', optionalAuth, async (req, res) => {
   if (q && q.trim()) {
     const term = q.trim();
     where.OR = [
-      { name: { contains: term } },
-      { brandName: { contains: term } },
-      { genericName: { contains: term } },
-      { composition: { contains: term } },
-      { manufacturer: { contains: term } },
+      { name: { contains: term, mode: 'insensitive' } },
+      { brandName: { contains: term, mode: 'insensitive' } },
+      { genericName: { contains: term, mode: 'insensitive' } },
+      { composition: { contains: term, mode: 'insensitive' } },
+      { manufacturer: { contains: term, mode: 'insensitive' } },
       { barcode: { equals: term } },
-      { sku: { contains: term } },
-      { searchKeywords: { contains: term } },
+      { sku: { contains: term, mode: 'insensitive' } },
+      { searchKeywords: { contains: term, mode: 'insensitive' } },
     ];
   }
 
