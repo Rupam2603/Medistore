@@ -55,8 +55,17 @@ describe('SubhOne MediStore API - PRD Compliance & Workflows', () => {
       });
     }
 
-    const arjun = await prisma.user.create({
-      data: {
+    const arjun = await prisma.user.upsert({
+      where: { mobile: '9830000010' },
+      update: {
+        name: 'Arjun Chatterjee (Retail Customer)',
+        email: 'arjun@example.com',
+        passwordHash: hashPassword('Customer@123'),
+        role: 'RETAIL_CUSTOMER',
+        kycStatus: 'APPROVED',
+        preferredStorefront: 'RETAIL',
+      },
+      create: {
         name: 'Arjun Chatterjee (Retail Customer)',
         mobile: '9830000010',
         email: 'arjun@example.com',
@@ -67,8 +76,22 @@ describe('SubhOne MediStore API - PRD Compliance & Workflows', () => {
         customerProfile: { create: { loyaltyPoints: 180, walletBalance: 120, referralCode: 'TESTARJUN' } },
       },
     });
-    const approvedB2BUser = await prisma.user.create({
-      data: {
+    await prisma.customerProfile.upsert({
+      where: { userId: arjun.id },
+      update: { loyaltyPoints: 180, walletBalance: 120 },
+      create: { userId: arjun.id, loyaltyPoints: 180, walletBalance: 120, referralCode: 'TESTARJUN' },
+    });
+    const approvedB2BUser = await prisma.user.upsert({
+      where: { mobile: '9830000020' },
+      update: {
+        name: 'Bengal Medico Hall (Approved B2B)',
+        email: 'bengalmedico@example.com',
+        passwordHash: hashPassword('Customer@123'),
+        role: 'WHOLESALE_BUYER',
+        kycStatus: 'APPROVED',
+        preferredStorefront: 'WHOLESALE',
+      },
+      create: {
         name: 'Bengal Medico Hall (Approved B2B)',
         mobile: '9830000020',
         email: 'bengalmedico@example.com',
@@ -78,8 +101,22 @@ describe('SubhOne MediStore API - PRD Compliance & Workflows', () => {
         preferredStorefront: 'WHOLESALE',
       },
     });
-    await prisma.wholesaleBuyer.create({
-      data: {
+    await prisma.wholesaleBuyer.upsert({
+      where: { userId: approvedB2BUser.id },
+      update: {
+        businessName: 'Bengal Medico Hall',
+        ownerName: 'Suman Mukherjee',
+        gstin: '19AABCB1234F1Z5',
+        drugLicenceNumber: 'WB-HWH-20B-10492',
+        businessAddress: '42 GT Road, Howrah Maidan',
+        pinCode: '712201',
+        deliveryArea: 'Hooghly',
+        kycStatus: 'APPROVED',
+        customerCategory: 'CHEMIST',
+        creditLimit: 250000,
+        creditDays: 30,
+      },
+      create: {
         userId: approvedB2BUser.id,
         businessName: 'Bengal Medico Hall',
         ownerName: 'Suman Mukherjee',
@@ -94,8 +131,17 @@ describe('SubhOne MediStore API - PRD Compliance & Workflows', () => {
         creditDays: 30,
       },
     });
-    const pendingB2BUser = await prisma.user.create({
-      data: {
+    const pendingB2BUser = await prisma.user.upsert({
+      where: { mobile: '9830000021' },
+      update: {
+        name: 'Hooghly Care Pharmacy (Pending KYC)',
+        email: 'hooghlycare@example.com',
+        passwordHash: hashPassword('Customer@123'),
+        role: 'WHOLESALE_BUYER',
+        kycStatus: 'PENDING',
+        preferredStorefront: 'WHOLESALE',
+      },
+      create: {
         name: 'Hooghly Care Pharmacy (Pending KYC)',
         mobile: '9830000021',
         email: 'hooghlycare@example.com',
@@ -105,8 +151,20 @@ describe('SubhOne MediStore API - PRD Compliance & Workflows', () => {
         preferredStorefront: 'WHOLESALE',
       },
     });
-    await prisma.wholesaleBuyer.create({
-      data: {
+    await prisma.wholesaleBuyer.upsert({
+      where: { userId: pendingB2BUser.id },
+      update: {
+        businessName: 'Hooghly Care Pharmacy',
+        ownerName: 'Tapas Roy',
+        gstin: '19AADCH5678G1Z2',
+        drugLicenceNumber: 'WB-HGL-21B-88321',
+        businessAddress: '18 Station Road, Chinsurah',
+        pinCode: '712232',
+        deliveryArea: 'Hooghly',
+        kycStatus: 'PENDING',
+        customerCategory: 'PHARMACY',
+      },
+      create: {
         userId: pendingB2BUser.id,
         businessName: 'Hooghly Care Pharmacy',
         ownerName: 'Tapas Roy',
