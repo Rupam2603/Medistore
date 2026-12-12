@@ -69,7 +69,9 @@ async function handleEmailPasswordLogin(req: Request, res: Response, portal: Aut
   const { password } = parsed.data;
   const invalidMsg = portal === 'ADMIN' ? 'Invalid staff email or password' : 'Invalid email or password';
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } },
+  });
   if (!user) {
     return res.status(401).json({ error: invalidMsg });
   }
@@ -241,7 +243,9 @@ router.post('/register', authLimiter, async (req, res) => {
   const email = parsed.data.email.toLowerCase();
   const { name, mobile, password, accountType } = parsed.data;
 
-  const existingByEmail = await prisma.user.findUnique({ where: { email } });
+  const existingByEmail = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } },
+  });
   if (existingByEmail) {
     if (isAdminPortalRole(existingByEmail.role)) {
       return res.status(403).json({ error: 'This email belongs to a staff account. Use /admin/login.' });
@@ -389,7 +393,7 @@ router.patch('/me', requireAuth, async (req, res) => {
 
   if (normalizedEmail) {
     const conflict = await prisma.user.findFirst({
-      where: { email: normalizedEmail, id: { not: req.user!.id } },
+      where: { email: { equals: normalizedEmail, mode: 'insensitive' }, id: { not: req.user!.id } },
     });
     if (conflict) {
       return res.status(409).json({ error: 'This email address is already linked to another account.' });
