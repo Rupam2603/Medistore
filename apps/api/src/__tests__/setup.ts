@@ -1,9 +1,8 @@
-import fs from 'fs';
-import path from 'path';
+import 'dotenv/config';
 
-const prismaDir = path.resolve(__dirname, '../../prisma');
-const devDbPath = path.join(prismaDir, 'dev.db');
-const testDbPath = path.join(prismaDir, 'test.db');
-
-fs.copyFileSync(devDbPath, testDbPath);
-process.env.DATABASE_URL = `file:${testDbPath.replace(/\\/g, '/')}`;
+const rawUrl = process.env.DATABASE_URL || '';
+if (rawUrl.startsWith('postgres')) {
+  process.env.DATABASE_URL = rawUrl.includes('schema=')
+    ? rawUrl.replace(/schema=[^&]+/, 'schema=medistore_test')
+    : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}schema=medistore_test`;
+}

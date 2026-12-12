@@ -3,6 +3,7 @@ import path from 'path';
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
+import { getUploadsRoot } from '../lib/uploads';
 import { prisma } from '../lib/prisma';
 import { recordAudit } from '../lib/audit';
 import { hashPassword } from '../lib/password';
@@ -11,8 +12,9 @@ import { requireAuth, requireRole } from '../middleware/auth';
 
 const router = Router();
 
-const bannerUploadsDir = path.resolve(__dirname, '../../uploads/banners');
-const productUploadsDir = path.resolve(__dirname, '../../uploads/products');
+const uploadsRoot = getUploadsRoot();
+const bannerUploadsDir = path.join(uploadsRoot, 'banners');
+const productUploadsDir = path.join(uploadsRoot, 'products');
 fs.mkdirSync(bannerUploadsDir, { recursive: true });
 fs.mkdirSync(productUploadsDir, { recursive: true });
 

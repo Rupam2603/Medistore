@@ -1,10 +1,14 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
+const STORE_ORIGIN = (process.env.NEXT_PUBLIC_STORE_URL || API_ORIGIN).replace(/\/+$/, '');
 
 export function resolveMediaUrl(raw?: string | null): string {
   if (!raw) return '';
-  if (raw.startsWith('/api/uploads/') || raw.startsWith('/products/') || raw.startsWith('/banners/')) {
+  if (raw.startsWith('/api/uploads/')) {
     return `${API_ORIGIN}${raw}`;
+  }
+  if (raw.startsWith('/products/') || raw.startsWith('/banners/') || raw.startsWith('/categories/')) {
+    return `${STORE_ORIGIN}${raw}`;
   }
   const uploadsIdx = raw.indexOf('/api/uploads/');
   if (uploadsIdx !== -1 && (raw.startsWith('http://') || raw.startsWith('https://'))) {

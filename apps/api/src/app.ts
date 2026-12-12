@@ -3,6 +3,7 @@ import path from 'path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { getUploadsRoot } from './lib/uploads';
 import authRoutes from './routes/auth';
 import catalogueRoutes from './routes/catalogue';
 import cartRoutes from './routes/cart';
@@ -21,7 +22,7 @@ export function createApp() {
   app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
   app.use(express.json({ limit: '5mb' }));
 
-  const uploadsDir = path.resolve(__dirname, '../uploads');
+  const uploadsDir = getUploadsRoot();
   fs.mkdirSync(path.join(uploadsDir, 'banners'), { recursive: true });
   fs.mkdirSync(path.join(uploadsDir, 'products'), { recursive: true });
   app.use('/api/uploads', express.static(uploadsDir));
