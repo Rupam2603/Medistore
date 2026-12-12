@@ -1,6 +1,7 @@
 package `in`.subhone.medistore.data
 
 import android.content.Context
+import android.os.Build
 import `in`.subhone.medistore.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,13 +21,32 @@ class ApiClient(context: Context) {
     private val prefs = context.getSharedPreferences("subhone_prefs", Context.MODE_PRIVATE)
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val client = OkHttpClient.Builder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .writeTimeout(25, TimeUnit.SECONDS)
         .build()
 
     @Volatile
-    private var activeHost: String = prefs.getString("active_api_host", null) ?: BuildConfig.DEFAULT_SERVER_HOST
+    private var activeHost: String = resolveInitialHost()
+
+    private fun resolveInitialHost(): String {
+        val lastDefault = prefs.getString("default_api_host", null)
+        if (lastDefault != BuildConfig.DEFAULT_SERVER_HOST) {
+            prefs.edit()
+                .putString("default_api_host", BuildConfig.DEFAULT_SERVER_HOST)
+                .putString("active_api_host", BuildConfig.DEFAULT_SERVER_HOST)
+                .apply()
+            return BuildConfig.DEFAULT_SERVER_HOST
+        }
+        return prefs.getString("active_api_host", null) ?: BuildConfig.DEFAULT_SERVER_HOST
+    }
+
+    private fun isEmulator(): Boolean {
+        return Build.FINGERPRINT.startsWith("generic") ||
+            Build.FINGERPRINT.contains("vbox") ||
+            Build.MODEL.contains("Emulator") ||
+            Build.MODEL.contains("Android SDK built for")
+    }
 
     var token: String?
         get() = prefs.getString("access_token", null)
@@ -75,22 +95,25 @@ class ApiClient(context: Context) {
         method: String = "GET",
         body: JSONObject? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
-        val primaryHost = activeHost
-        try {
-            return@withContext executeRequest(primaryHost, path, method, body)
-        } catch (primaryErr: IOException) {
-            val fallbackHost =
-                if (primaryHost == BuildConfig.DEFAULT_SERVER_HOST) BuildConfig.EMULATOR_SERVER_HOST
-                else BuildConfig.DEFAULT_SERVER_HOST
+        val candidates = buildList {
+            add(activeHost)
+            add(BuildConfig.DEFAULT_SERVER_HOST)
+            if (isEmulator()) add(BuildConfig.EMULATOR_SERVER_HOST)
+        }.distinct()
+        var primaryErr: IOException? = null
+        for (host in candidates) {
             try {
-                val res = executeRequest(fallbackHost, path, method, body)
-                activeHost = fallbackHost
-                prefs.edit().putString("active_api_host", fallbackHost).apply()
+                val res = executeRequest(host, path, method, body)
+                if (activeHost != host) {
+                    activeHost = host
+                    prefs.edit().putString("active_api_host", host).apply()
+                }
                 return@withContext res
-            } catch (_: IOException) {
+            } catch (ioErr: IOException) {
+                if (primaryErr == null) primaryErr = ioErr
             }
-            throw ApiException("Unable to sync with SubhOne Store (${primaryErr.message ?: "network unreachable"}). Ensure your device has network access.")
         }
+        throw ApiException("Unable to sync with SubhOne Store (${primaryErr?.message ?: "network unreachable"}). Ensure your device has network access.")
     }
 
     private fun executeRequest(host: String, path: String, method: String, body: JSONObject?): JSONObject {

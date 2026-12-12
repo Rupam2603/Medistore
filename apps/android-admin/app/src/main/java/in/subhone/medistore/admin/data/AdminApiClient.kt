@@ -1,6 +1,7 @@
 package `in`.subhone.medistore.admin.data
 
 import android.content.Context
+import android.os.Build
 import `in`.subhone.medistore.admin.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,13 +22,29 @@ class AdminApiClient(context: Context) {
     private val prefs = context.getSharedPreferences("subhone_admin_prefs", Context.MODE_PRIVATE)
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val client = OkHttpClient.Builder()
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .writeTimeout(25, TimeUnit.SECONDS)
         .build()
 
     @Volatile
     private var activeHost: String = BuildConfig.DEFAULT_SERVER_HOST
+
+    private fun isEmulator(): Boolean {
+        return Build.FINGERPRINT.startsWith("generic") ||
+            Build.FINGERPRINT.contains("vbox") ||
+            Build.MODEL.contains("Emulator") ||
+            Build.MODEL.contains("Android SDK built for")
+    }
+
+    private fun candidateHosts(): List<String> = buildList {
+        add(activeHost)
+        add(BuildConfig.DEFAULT_SERVER_HOST)
+        if (isEmulator()) {
+            add(BuildConfig.EMULATOR_SERVER_HOST)
+            add("http://127.0.0.1:4000")
+        }
+    }.distinct()
 
     var token: String?
         get() = prefs.getString("admin_access_token", null)
@@ -71,12 +88,7 @@ class AdminApiClient(context: Context) {
         method: String = "GET",
         body: JSONObject? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
-        val candidates = listOf(
-            activeHost,
-            BuildConfig.DEFAULT_SERVER_HOST,
-            BuildConfig.EMULATOR_SERVER_HOST,
-            "http://127.0.0.1:4000",
-        ).distinct()
+        val candidates = candidateHosts()
         var lastIoError: IOException? = null
         for (host in candidates) {
             try {
@@ -355,12 +367,7 @@ class AdminApiClient(context: Context) {
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("image", fileName, bytes.toRequestBody(media))
                 .build()
-            val hosts = listOf(
-                activeHost,
-                BuildConfig.DEFAULT_SERVER_HOST,
-                BuildConfig.EMULATOR_SERVER_HOST,
-                "http://127.0.0.1:4000",
-            ).distinct()
+            val hosts = candidateHosts()
             var lastErr: IOException? = null
             for (h in hosts) {
                 try {

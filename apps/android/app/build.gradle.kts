@@ -12,10 +12,10 @@ android {
         applicationId = "in.subhone.medistore"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
 
-        buildConfigField("String", "DEFAULT_SERVER_HOST", "\"http://192.168.1.196:4000\"")
+        buildConfigField("String", "DEFAULT_SERVER_HOST", "\"https://medistore-seven.vercel.app\"")
         buildConfigField("String", "EMULATOR_SERVER_HOST", "\"http://10.0.2.2:4000\"")
     }
 
