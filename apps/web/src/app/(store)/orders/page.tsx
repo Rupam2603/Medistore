@@ -73,9 +73,9 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Orders &amp; Tax Invoices</h1>
+    <div className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-8">
+      <div className="mb-5 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Orders &amp; Tax Invoices</h1>
         <p className="text-xs text-slate-500 mt-1">Track fulfillment milestones, batch allocations, and GST billing records.</p>
       </div>
 
@@ -92,8 +92,8 @@ export default function OrdersPage() {
           </div>
         ) : (
           orders.map((o) => (
-            <div key={o.id} className="glass-panel rounded-3xl p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4 mb-4">
+            <div key={o.id} className="glass-panel rounded-3xl p-4 sm:p-6">
+              <div className="flex flex-wrap items-start sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-200/60 pb-3.5 sm:pb-4 mb-3.5 sm:mb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-900">{o.orderNumber}</span>
@@ -121,12 +121,12 @@ export default function OrdersPage() {
 
               <div className="space-y-2 text-xs text-slate-600 mb-4">
                 {o.items.map((item: any) => (
-                  <div key={item.id} className="flex justify-between">
-                    <span>
+                  <div key={item.id} className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 flex-1">
                       {item.product.name} × {item.quantity}
                       {item.batch && <span className="text-slate-400 ml-2">Batch {item.batch.batchNumber}</span>}
                     </span>
-                    <span className="font-semibold text-slate-900">₹{item.lineTotal}</span>
+                    <span className="shrink-0 font-semibold text-slate-900">₹{item.lineTotal}</span>
                   </div>
                 ))}
               </div>
@@ -202,8 +202,8 @@ export default function OrdersPage() {
       </div>
 
       {selectedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-sm p-4">
-          <div className="glass-modal w-full max-w-lg rounded-3xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/35 backdrop-blur-sm p-2 sm:p-4">
+          <div className="glass-modal w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-6 space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200/70 pb-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">GST Tax Invoice</h2>

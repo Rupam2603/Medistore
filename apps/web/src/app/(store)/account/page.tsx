@@ -185,14 +185,14 @@ export default function CustomerAccountPage() {
   const isWholesale = isWholesaleCustomerRole(user.role);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-8 space-y-5 sm:space-y-6">
       {/* Account Summary Header */}
-      <section className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white font-semibold text-lg">
+      <section className="glass-panel rounded-3xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white font-semibold text-lg">
             {user.name?.charAt(0).toUpperCase() || 'U'}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight text-slate-900">{user.name}</h1>
               <span className="rounded-full bg-emerald-100/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
@@ -285,9 +285,9 @@ export default function CustomerAccountPage() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
         {/* Profile Information */}
-        <form onSubmit={handleSaveProfile} className="glass-panel rounded-3xl p-6 space-y-4">
+        <form onSubmit={handleSaveProfile} className="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-slate-700" />
             <h2 className="text-base font-semibold text-slate-900">Profile Details</h2>

@@ -1016,21 +1016,39 @@ export default function AdminOpsPage() {
       {/* Standalone Frosted Dark Admin Sidebar */}
       <aside className="w-full lg:w-64 bg-slate-950/92 backdrop-blur-xl text-slate-200 flex flex-col justify-between shrink-0 border-b lg:border-b-0 lg:border-r border-white/10">
         <div>
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between px-4 py-3 lg:px-5 lg:py-4 border-b border-white/10">
+            <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
               <img
                 src="/logo.jpg"
                 alt="SubhOne Logo"
-                className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-sm"
+                className="h-8 w-8 lg:h-9 lg:w-9 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-sm"
               />
-              <div>
-                <div className="text-sm font-semibold text-white leading-tight">SubhOne Ops</div>
-                <div className="text-[11px] font-medium text-slate-400">Operations Console</div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-white leading-tight truncate">SubhOne Ops</div>
+                <div className="text-[10px] lg:text-[11px] font-medium text-slate-400 truncate">Operations Console</div>
               </div>
+            </div>
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+              <a
+                href={process.env.NEXT_PUBLIC_STORE_URL || "http://localhost:3000"}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1 rounded-xl border border-white/15 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-white/10 transition"
+                title="Open Storefront"
+              >
+                Store <ExternalLink className="h-3 w-3" />
+              </a>
+              <button
+                onClick={handleSignOut}
+                aria-label="Sign Out"
+                className="flex items-center justify-center rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-red-500/80 hover:text-white transition"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
 
-          <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+          <nav className="no-scrollbar p-2.5 lg:p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
             {visibleTabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -1052,7 +1070,7 @@ export default function AdminOpsPage() {
           </nav>
         </div>
 
-        <div className="border-t border-white/10 p-4 space-y-3">
+        <div className="hidden lg:block border-t border-white/10 p-4 space-y-3">
           <div>
             <div className="text-xs font-semibold text-white truncate">{adminUser.name}</div>
             <div className="text-[11px] text-slate-400 truncate">{adminUser.email}</div>
@@ -1083,11 +1101,11 @@ export default function AdminOpsPage() {
       </aside>
 
       {/* Main Workspace */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-        <div className="mx-auto max-w-6xl space-y-6">
+      <main className="flex-1 p-3 sm:p-6 lg:p-8 overflow-y-auto min-w-0">
+        <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
                 {ALL_TABS.find((t) => t.id === tab)?.label || 'Operations Console'}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -1109,9 +1127,9 @@ export default function AdminOpsPage() {
 
           {tab === 'products' && (
             <div className="space-y-6">
-              <div className="glass-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
-                  <div className="relative flex-1 min-w-[200px]">
+              <div className="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 w-full sm:w-auto sm:min-w-[240px]">
+                  <div className="relative flex-1 min-w-[160px]">
                     <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <input
                       type="text"
@@ -2096,9 +2114,9 @@ export default function AdminOpsPage() {
                     e.preventDefault();
                     loadTab('inventory');
                   }}
-                  className="flex flex-1 flex-wrap items-center gap-2.5 min-w-[240px]"
+                  className="flex flex-1 flex-wrap items-center gap-2.5 min-w-0 w-full sm:w-auto sm:min-w-[240px]"
                 >
-                  <div className="relative flex-1 min-w-[200px]">
+                  <div className="relative flex-1 min-w-[160px]">
                     <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
@@ -2819,7 +2837,7 @@ export default function AdminOpsPage() {
                   }}
                   className="flex flex-wrap items-center gap-2.5"
                 >
-                  <div className="relative flex-1 min-w-[220px]">
+                  <div className="relative flex-1 min-w-[160px] w-full sm:w-auto">
                     <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"

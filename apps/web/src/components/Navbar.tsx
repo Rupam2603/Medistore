@@ -176,24 +176,26 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-7">
-            <Link href={homeHref} className="flex items-center gap-3 group">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-7 min-w-0">
+            <Link href={homeHref} className="flex items-center gap-2 sm:gap-3 group min-w-0">
               <img
                 src="/logo.jpg"
                 alt="SubhOne MediStore"
-                className="h-10 w-10 rounded-2xl border border-slate-200/70 bg-white object-contain p-0.5 shadow-sm transition group-hover:scale-[1.02]"
+                className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-2xl border border-slate-200/70 bg-white object-contain p-0.5 shadow-sm transition group-hover:scale-[1.02]"
               />
-              <div>
-                <div className="text-[15px] font-semibold tracking-tight text-slate-900">SubhOne</div>
-                <div className="text-[11px] font-medium text-slate-500">
+              <div className="min-w-0">
+                <div className="text-sm sm:text-[15px] font-semibold tracking-tight text-slate-900 truncate">
+                  SubhOne
+                </div>
+                <div className="hidden md:block text-[11px] font-medium text-slate-500 truncate">
                   Licensed Pharmacy • Hooghly, Howrah &amp; Kolkata
                 </div>
               </div>
             </Link>
 
             {navLinks.length > 0 && (
-              <nav className="flex items-center gap-1">
+              <nav className="flex items-center gap-1 shrink-0">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
                   const active = pathname === link.href;
@@ -201,15 +203,15 @@ export function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      className={`flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition ${
                         active
                           ? 'bg-slate-900 text-white shadow-sm'
                           : 'border border-slate-200/70 bg-white/70 text-slate-700 hover:bg-white hover:text-slate-900'
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
                       <span className="hidden sm:inline">{link.label}</span>
-                      <span className="sm:hidden">{link.href === '/orders' ? 'Track' : 'Trade'}</span>
+                      <span className="sm:hidden">{link.href === '/orders' ? 'Orders' : 'Trade'}</span>
                     </Link>
                   );
                 })}
@@ -217,7 +219,7 @@ export function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <div className="relative">
               <button
                 type="button"
@@ -233,7 +235,7 @@ export function Navbar() {
               </button>
 
               {locationOpen && (
-                <div className="glass-modal absolute right-0 mt-2 w-72 rounded-2xl p-4 z-50">
+                <div className="glass-modal fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-80 rounded-2xl p-4 z-50">
                   <div className="flex items-center justify-between mb-2.5">
                     <span className="text-xs font-semibold text-slate-900">Delivery Location</span>
                     <button
@@ -344,21 +346,23 @@ export function Navbar() {
                     openCart();
                   }
                 }}
-                className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-sm hover:bg-white transition"
+                aria-label={`Open cart (${cartCount} items)`}
+                className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200/80 bg-white/80 px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-sm hover:bg-white transition"
               >
                 <ShoppingBag className="h-3.5 w-3.5 text-emerald-700" />
-                <span>Cart ({cartCount})</span>
+                <span className="sm:hidden">{cartCount}</span>
+                <span className="hidden sm:inline">Cart ({cartCount})</span>
                 {cartCount > 0 && (
                   <>
-                    <span className="text-slate-300">•</span>
-                    <span>₹{cartTotal}</span>
+                    <span className="hidden sm:inline text-slate-300">•</span>
+                    <span className="hidden sm:inline">₹{cartTotal}</span>
                   </>
                 )}
               </button>
             )}
 
             {user ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
                 <div className="hidden sm:flex flex-col items-end pr-1">
                   <span className="text-xs font-semibold text-slate-900">{user.name}</span>
                   <span className="text-[11px] font-medium text-emerald-700">
@@ -367,30 +371,32 @@ export function Navbar() {
                 </div>
                 <Link
                   href="/account"
-                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`flex items-center gap-1 rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-medium transition ${
                     pathname === '/account'
                       ? 'bg-slate-900 text-white shadow-sm'
                       : 'border border-slate-200/80 bg-white/75 text-slate-700 hover:bg-white'
                   }`}
                 >
                   <User className="h-3.5 w-3.5" />
-                  My Account
+                  <span className="hidden sm:inline">My Account</span>
+                  <span className="sm:hidden">Account</span>
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/80 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200/80 transition"
+                  aria-label="Sign Out"
+                  className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/80 p-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200/80 transition"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </div>
             ) : (
               <button
                 onClick={openAuthModal}
-                className="flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 transition"
+                className="flex items-center gap-1.5 rounded-full bg-slate-900 px-3 sm:px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 transition"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                Sign In
+                <span>Sign In</span>
               </button>
             )}
           </div>
@@ -455,8 +461,8 @@ export function Navbar() {
       )}
 
       {authModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-sm p-4">
-          <div className="glass-modal w-full max-w-md rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-sm p-3 sm:p-4">
+          <div className="glass-modal w-full max-w-md rounded-3xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between mb-5">
               <div>
                 <h2 className="text-lg font-semibold tracking-tight text-slate-900">Account Access</h2>
@@ -532,7 +538,7 @@ export function Navbar() {
                 </div>
 
                 {passwordMode === 'REGISTER' && (
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-600 mb-1">Full Name</label>
                       <input
@@ -657,7 +663,7 @@ export function Navbar() {
                     placeholder="6-digit verification code"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-600 mb-1">Full Name (New User)</label>
                     <input

@@ -179,8 +179,8 @@ export default function WholesalePortalPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
-      <section className="glass-panel rounded-3xl p-6 sm:p-8">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 space-y-5 sm:space-y-6">
+      <section className="glass-panel rounded-3xl p-4 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div>
             <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-indigo-800">
@@ -194,7 +194,7 @@ export default function WholesalePortalPage() {
             </p>
           </div>
           {buyer && (
-            <div className="rounded-2xl border border-slate-200/70 bg-white/75 p-4 text-xs space-y-1.5 min-w-[260px]">
+            <div className="rounded-2xl border border-slate-200/70 bg-white/75 p-4 text-xs space-y-1.5 w-full md:w-auto md:min-w-[260px]">
               <div className="font-semibold text-sm text-slate-900">{buyer.businessName}</div>
               <div className="text-slate-500">GSTIN: {buyer.gstin} • DL: {buyer.drugLicenceNumber}</div>
               <div className="flex items-center justify-between pt-1">
@@ -267,7 +267,46 @@ export default function WholesalePortalPage() {
               </h2>
               <span className="text-xs text-slate-500">{products.length} SKUs</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="md:hidden divide-y divide-slate-200/50">
+              {products.map((p) => (
+                <div key={p.id} className="p-3.5 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <ProductThumbnail src={p.imageUrl} alt={p.name} className="h-12 w-12 shrink-0 p-1" />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-xs text-slate-900">{p.name}</div>
+                      <div className="text-[11px] text-slate-500">{p.genericName} • {p.packSize}</div>
+                      {p.schemeBuyQty && (
+                        <span className="inline-block mt-1 rounded-full bg-emerald-100/90 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          Offer: Buy {p.schemeBuyQty} Get {p.schemeFreeQty} Free
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 rounded-xl bg-slate-50/90 p-2 text-[11px]">
+                    <div><span className="text-slate-400 block">MRP</span>₹{p.mrp}</div>
+                    <div><span className="text-slate-400 block">PTR</span>₹{p.ptrRate}</div>
+                    <div><span className="text-slate-400 block">Trade</span><span className="font-semibold text-slate-900">₹{p.wholesalePrice}</span></div>
+                    <div><span className="text-slate-400 block">Stock</span><span className="font-semibold text-emerald-700">{p.availableStock}</span></div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      value={qtyMap[p.id] ?? 10}
+                      onChange={(e) => setQtyMap({ ...qtyMap, [p.id]: Number(e.target.value) })}
+                      className="w-20 rounded-xl border border-slate-200 bg-white/90 px-2.5 py-2 text-xs focus:outline-none"
+                    />
+                    <button
+                      onClick={() => addBulkItem(p.id)}
+                      className="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 flex items-center justify-center gap-1.5 transition"
+                    >
+                      <PackagePlus className="h-3.5 w-3.5" /> Add to Order
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-white/40 text-slate-500 border-b border-slate-200/60">
                   <tr>

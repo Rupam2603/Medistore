@@ -19,6 +19,7 @@ export interface PromoBannerItem {
 export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
     if (active >= banners.length) {
@@ -52,9 +53,17 @@ export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/75 shadow-[0_6px_24px_rgba(15,23,42,0.05)]"
+      className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/75 shadow-[0_6px_24px_rgba(15,23,42,0.05)] touch-pan-y"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+      onTouchEnd={(e) => {
+        if (touchStartX === null || banners.length <= 1) return;
+        const delta = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+        if (delta > 40) prev();
+        else if (delta < -40) next();
+        setTouchStartX(null);
+      }}
     >
       <div
         className="flex transition-transform duration-700 ease-out"
@@ -73,15 +82,15 @@ export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
               </div>
 
               {hasCaption && (
-                <div className="flex items-center justify-between gap-3 border-t border-slate-200/60 bg-white/85 backdrop-blur px-4 py-2">
-                  <div className="flex flex-1 items-center gap-2 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-t border-slate-200/60 bg-white/85 backdrop-blur px-3 sm:px-4 py-2.5 sm:py-2">
+                  <div className="flex flex-wrap sm:flex-nowrap flex-1 items-center gap-1.5 sm:gap-2 min-w-0">
                     {banner.badge && (
-                      <span className="inline-flex shrink-0 items-center rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                      <span className="inline-flex shrink-0 items-center rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2 sm:px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
                         {banner.badge}
                       </span>
                     )}
                     {banner.title && (
-                      <span className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                      <span className="text-xs sm:text-sm font-semibold text-slate-900 line-clamp-1">
                         {banner.title}
                       </span>
                     )}
@@ -94,7 +103,7 @@ export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
                   {banner.ctaLabel && (
                     <a
                       href={banner.ctaLink || '#catalogue'}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 transition"
+                      className="inline-flex shrink-0 self-start sm:self-auto items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 transition"
                     >
                       {banner.ctaLabel}
                       <ArrowRight className="h-3 w-3" />
@@ -113,7 +122,7 @@ export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
             type="button"
             onClick={prev}
             aria-label="Previous promotion"
-            className="absolute left-2.5 top-[42%] -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 backdrop-blur text-slate-800 shadow-sm hover:bg-white transition"
+            className="hidden sm:flex absolute left-2.5 top-[42%] -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 backdrop-blur text-slate-800 shadow-sm hover:bg-white transition"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -121,7 +130,7 @@ export function PromoCarousel({ banners }: { banners: PromoBannerItem[] }) {
             type="button"
             onClick={next}
             aria-label="Next promotion"
-            className="absolute right-2.5 top-[42%] -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 backdrop-blur text-slate-800 shadow-sm hover:bg-white transition"
+            className="hidden sm:flex absolute right-2.5 top-[42%] -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 backdrop-blur text-slate-800 shadow-sm hover:bg-white transition"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

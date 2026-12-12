@@ -455,17 +455,17 @@ export default function RetailStorePage() {
     return (
       <div
         key={p.id}
-        className="glass-card group flex flex-col justify-between rounded-2xl p-3 transition hover:-translate-y-0.5 hover:shadow-md"
+        className="glass-card group flex flex-col justify-between rounded-2xl p-2.5 sm:p-3 transition hover:-translate-y-0.5 hover:shadow-md"
       >
         <div>
           <div
             onClick={() => setSelectedProduct(p)}
-            className="relative mb-2.5 cursor-pointer overflow-hidden rounded-xl bg-transparent"
+            className="relative mb-2 sm:mb-2.5 cursor-pointer overflow-hidden rounded-xl bg-transparent"
           >
             <ProductThumbnail
               src={p.imageUrl}
               alt={p.name}
-              className={`${compact ? 'h-32' : 'h-36'} w-full border-0 transition duration-300 group-hover:scale-105`}
+              className={`${compact ? 'h-28 sm:h-32' : 'h-32 sm:h-36'} w-full border-0 transition duration-300 group-hover:scale-105`}
             />
             <div className="absolute left-2 top-2 flex flex-wrap gap-1">
               {discountPct > 0 && (
@@ -578,7 +578,7 @@ export default function RetailStorePage() {
   const isFiltered = selectedCategory !== 'ALL' || query.trim().length > 0;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-3 py-3 pb-24 sm:px-6 sm:py-4 sm:pb-6 space-y-5 sm:space-y-6">
       {/* Standalone Search Bar */}
       <section aria-label="Search products">
         <div className="relative">
@@ -609,7 +609,7 @@ export default function RetailStorePage() {
       </section>
 
       {loadingCatalogue && products.length === 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="glass-card rounded-2xl p-3 space-y-3 animate-pulse">
               <div className="h-32 rounded-xl bg-slate-200/70" />
@@ -670,7 +670,7 @@ export default function RetailStorePage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
               {products.map((p) => renderProductCard(p))}
             </div>
           )}
@@ -706,7 +706,7 @@ export default function RetailStorePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
               {essentialProducts.map((p) => renderProductCard(p, true))}
             </div>
 
@@ -721,7 +721,7 @@ export default function RetailStorePage() {
           </section>
 
           {/* Compact Promo Offer Strip */}
-          <section className="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border border-emerald-200/70 bg-gradient-to-r from-emerald-50/85 via-white/90 to-sky-50/85">
+          <section className="glass-panel rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border border-emerald-200/70 bg-gradient-to-r from-emerald-50/85 via-white/90 to-sky-50/85">
             <div className="flex items-center gap-2.5">
               <span className="rounded-lg bg-emerald-600 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                 OFFER
@@ -785,7 +785,7 @@ export default function RetailStorePage() {
                   key={cat.value}
                   type="button"
                   onClick={() => setSelectedCategory(cat.value)}
-                  className="glass-card group flex w-36 sm:w-40 shrink-0 snap-start flex-col items-center rounded-2xl p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="glass-card group flex w-28 sm:w-36 md:w-40 shrink-0 snap-start flex-col items-center rounded-2xl p-2.5 sm:p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div
                     className={`mb-2 aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br ${cat.tint}`}
@@ -867,7 +867,7 @@ export default function RetailStorePage() {
                 <p className="text-xs text-slate-500">Top savings off MRP across authentic medicines</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
               {lowestPriceDeals.map((p) => renderProductCard(p, true))}
             </div>
           </section>
@@ -882,7 +882,7 @@ export default function RetailStorePage() {
                 <p className="text-xs text-slate-500">{products.length} verified formulations in stock</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
               {products.map((p) => renderProductCard(p))}
             </div>
           </section>
@@ -938,7 +938,7 @@ export default function RetailStorePage() {
       {/* Frosted Cart & Checkout Drawer */}
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white/90 backdrop-blur-2xl border-l border-white/80 h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between">
+          <div className="w-full max-w-md bg-white/95 backdrop-blur-2xl border-l border-white/80 h-full overflow-y-auto p-4 sm:p-6 shadow-2xl flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-slate-200/70 pb-4 mb-4">
                 <div>
@@ -988,9 +988,9 @@ export default function RetailStorePage() {
                     );
                   })()}
                   {cart.items.map((item: any) => (
-                    <div key={item.id} className="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white/75 p-3.5">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">{item.name}</p>
+                    <div key={item.id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/70 bg-white/75 p-3 sm:p-3.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{item.name}</p>
                         <p className="text-xs text-slate-500">
                           ₹{item.unitRate} × {item.quantity} · GST {item.gstRate}% (₹
                           {Number(
@@ -1102,7 +1102,7 @@ export default function RetailStorePage() {
                       className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs focus:outline-none"
                       placeholder="Street Address"
                     />
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
                         value={city}
@@ -1254,14 +1254,44 @@ export default function RetailStorePage() {
         </div>
       </footer>
 
+      {/* Mobile Sticky Cart Bar */}
+      {cart && cart.items.length > 0 && !cartOpen && !selectedProduct && (
+        <div className="sm:hidden fixed inset-x-3 bottom-3 z-30">
+          <button
+            type="button"
+            onClick={openCart}
+            className="flex w-full items-center justify-between rounded-2xl bg-slate-900/95 backdrop-blur-xl px-4 py-3 text-white shadow-xl border border-white/15"
+          >
+            <div className="flex items-center gap-2.5 text-left">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                {cart.items.reduce((sum: number, i: any) => sum + Number(i.quantity || 0), 0)}
+              </div>
+              <div>
+                <div className="text-xs font-semibold">
+                  ₹{Number(cart.summary?.grandTotal ?? 0).toFixed(0)} Total
+                </div>
+                <div className="text-[10px] text-slate-300">
+                  {Number(cart.summary?.deliveryCharge ?? 0) === 0
+                    ? 'FREE delivery unlocked'
+                    : 'Tap to review & checkout'}
+                </div>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950">
+              View Cart <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Medicine Quick-View Modal */}
       {selectedProduct && (() => {
         const p = selectedProduct;
         const disc = Math.round(((p.mrp - p.retailPrice) / p.mrp) * 100);
         const qtyInCart = getCartQty(p.id);
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4">
-            <div className="glass-modal relative w-full max-w-lg rounded-3xl p-6 space-y-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/40 backdrop-blur-sm p-2 sm:p-4">
+            <div className="glass-modal relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-6 space-y-4">
               <button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
@@ -1320,7 +1350,7 @@ export default function RetailStorePage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-xl font-bold text-slate-900">₹{p.retailPrice.toFixed(2)}</span>
