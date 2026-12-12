@@ -1,3 +1,4 @@
 {
-  "installCommand": "cd ../.. && npm install --no-audit --no-fund"
+  "installCommand": "cd ../.. && npm install --no-audit --no-fund",
+  "buildCommand": "npx --workspace=@medistore/api prisma generate && npm run build"
 }
