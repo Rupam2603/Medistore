@@ -1,0 +1,39 @@
+# Dependencies & package caches
+node_modules/
+.pnp
+.pnp.*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Next.js / TypeScript build artifacts
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Local SQLite database & user uploads
+apps/api/prisma/*.db
+apps/api/prisma/*.db-journal
+apps/api/uploads/
+
+# Android / Gradle build outputs & local SDK paths
+**/.gradle/
+**/.kotlin/
+**/build/
+**/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE, OS & local tooling
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Gravitas/
+.agents/
+skills-lock.json

@@ -1,0 +1,1 @@
+# SubhOne MediStore ProGuard rules

@@ -1,0 +1,495 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. USERS, ROLES & ONBOARDING
+// ==========================================
+
+model User {
+  id                  String   @id @default(cuid())
+  name                String
+  mobile              String   @unique
+  email               String?  @unique
+  passwordHash        String?
+  role                String   @default("RETAIL_CUSTOMER")
+  // Roles: RETAIL_CUSTOMER, WHOLESALE_BUYER, CORPORATE_BUYER, SUPER_ADMIN, MANAGER, PHARMACIST, BILLING_STAFF, INVENTORY_STAFF, PICKER, DELIVERY_STAFF, SALESPERSON, SUPPORT_AGENT
+  status              String   @default("ACTIVE") // ACTIVE, SUSPENDED, BLACKLISTED
+  kycStatus           String   @default("PENDING") // PENDING, UNDER_REVIEW, APPROVED, REJECTED
+  preferredStorefront String   @default("RETAIL") // RETAIL, WHOLESALE
+  consentMarketing    Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  customerProfile     CustomerProfile?
+  wholesaleBuyer      WholesaleBuyer?
+  addresses           Address[]
+  cart                Cart?
+  orders              Order[]          @relation("CustomerOrders")
+  assignedDeliveries  Order[]          @relation("RiderOrders")
+  prescriptions       Prescription[]   @relation("CustomerPrescriptions")
+  verifiedPrescriptions Prescription[] @relation("PharmacistVerifications")
+  payments            Payment[]
+  returnRequests      ReturnRequest[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  staffProfile        StaffProfile?
+}
+
+model OtpVerification {
+  id        String   @id @default(cuid())
+  mobile    String
+  otp       String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([mobile])
+}
+
+model CustomerProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerType  String   @default("INDIVIDUAL") // INDIVIDUAL, FAMILY
+  loyaltyPoints Int      @default(0)
+  walletBalance Float    @default(0)
+  referralCode  String   @unique
+  referredBy    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home")
+  line1     String
+  line2     String?
+  city      String
+  district  String
+  state     String   @default("West Bengal")
+  pinCode   String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model WholesaleBuyer {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName          String
+  ownerName             String
+  gstin                 String
+  pan                   String?
+  drugLicenceNumber     String
+  drugLicenceExpiry     DateTime?
+  drugLicenceDocUrl     String?
+  businessAddress       String
+  pinCode               String
+  deliveryArea          String
+  preferredPaymentMethod String  @default("CREDIT_ACCOUNT")
+  kycStatus             String   @default("PENDING") // PENDING, UNDER_REVIEW, APPROVED, REJECTED, SUSPENDED
+  customerCategory      String   @default("CHEMIST") // CHEMIST, PHARMACY, CLINIC, HOSPITAL, RESELLER
+  creditLimit           Float    @default(0)
+  creditDays            Int      @default(0)
+  outstandingBalance    Float    @default(0)
+  overdueAmount         Float    @default(0)
+  creditHold            Boolean  @default(false)
+  assignedSalespersonId String?
+  restrictedCategories  String?  // JSON array of restricted categories
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  priceLists            PriceList[]
+}
+
+// ==========================================
+// 2. PRODUCT CATALOGUE & INVENTORY BATCHES
+// ==========================================
+
+model Product {
+  id                   String   @id @default(cuid())
+  sku                  String   @unique
+  name                 String
+  brandName            String
+  genericName          String
+  composition          String
+  manufacturer         String
+  marketingCompany     String?
+  category             String
+  subcategory          String?
+  therapeuticClass     String?
+  dosageForm           String   // Tablet, Syrup, Capsule, Injection, Device, etc.
+  packSize             String   // e.g. "10 Tablets", "100 ml"
+  unitOfSale           String   // strip, bottle, tube, box, vial, piece
+  hsnCode              String
+  gstRate              Float    @default(12)
+  mrp                  Float
+  purchaseRate         Float
+  ptrRate              Float    // Price to Retailer (Wholesale base rate)
+  retailPrice          Float
+  wholesalePrice       Float
+  barcode              String?  @unique
+  imageUrl             String?
+  description          String?
+  storageConditions    String?
+  prescriptionRequired Boolean  @default(false)
+  scheduleCategory     String?  // H, H1, X, OTC
+  coldChain            Boolean  @default(false)
+  narcotic             Boolean  @default(false)
+  returnPolicy         String   @default("7 days returnable if unopened")
+  isActive             Boolean  @default(true)
+  isFeatured           Boolean  @default(false)
+  searchKeywords       String?
+  substituteSkus       String?  // Comma-separated SKUs for substitutes
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  batches              Batch[]
+  priceLists           PriceList[]
+  cartItems            CartItem[]
+  orderItems           OrderItem[]
+  returnRequests       ReturnRequest[]
+}
+
+model Batch {
+  id                String   @id @default(cuid())
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batchNumber       String
+  mfgDate           DateTime?
+  expiryDate        DateTime
+  purchaseInvoiceNo String?
+  supplierName      String?
+  purchaseRate      Float
+  mrp               Float
+  ptrRate           Float
+  qtyReceived       Int
+  qtyAvailable      Int
+  qtyReserved       Int      @default(0)
+  qtySold           Int      @default(0)
+  qtyReturned       Int      @default(0)
+  qtyDamaged        Int      @default(0)
+  rackLocation      String   @default("A-01")
+  coldChainStatus   String   @default("AMBIENT") // AMBIENT, COLD_2_8C
+  taxRate           Float    @default(12)
+  status            String   @default("SALEABLE") // SALEABLE, NEAR_EXPIRY, EXPIRED, QUARANTINE, DAMAGED, RETURNED
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  orderItems        OrderItem[]
+
+  @@unique([productId, batchNumber])
+  @@index([expiryDate])
+}
+
+model PriceList {
+  id               String          @id @default(cuid())
+  name             String
+  customerType     String          // WHOLESALE_BUYER, CATEGORY
+  wholesaleBuyerId String?
+  wholesaleBuyer   WholesaleBuyer? @relation(fields: [wholesaleBuyerId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customPrice      Float
+  discountPercent  Float           @default(0)
+  minQty           Int             @default(1)
+  schemeBuyQty     Int?            // e.g. Buy 10
+  schemeFreeQty    Int?            // e.g. Get 1 Free
+  validFrom        DateTime        @default(now())
+  validTo          DateTime?
+  isActive         Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+}
+
+// ==========================================
+// 3. CART, ORDERS, PRESCRIPTIONS & PAYMENTS
+// ==========================================
+
+model Cart {
+  id         String     @id @default(cuid())
+  userId     String     @unique
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storefront String     @default("RETAIL") // RETAIL, WHOLESALE
+  couponCode String?
+  updatedAt  DateTime   @updatedAt
+  items      CartItem[]
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int     @default(1)
+
+  @@unique([cartId, productId])
+}
+
+model Order {
+  id                  String   @id @default(cuid())
+  orderNumber         String   @unique
+  userId              String
+  user                User     @relation("CustomerOrders", fields: [userId], references: [id])
+  storefront          String   // RETAIL, WHOLESALE
+  orderType           String   @default("STANDARD") // STANDARD, REPLACEMENT, RETURN, EXCHANGE
+  orderSource         String   @default("WEBSITE") // WEBSITE, ANDROID, IOS, WHATSAPP, SALESPERSON, ADMIN
+  status              String   @default("PLACED")
+  // PLACED, PAYMENT_PENDING, PRESCRIPTION_PENDING, PRESCRIPTION_UNDER_REVIEW, PRESCRIPTION_APPROVED, PRESCRIPTION_REJECTED, CREDIT_APPROVAL_PENDING, CONFIRMED, PICKING, PACKED, READY_FOR_DISPATCH, DISPATCHED, OUT_FOR_DELIVERY, DELIVERED, CANCELLED, RETURNED, CLOSED
+  paymentStatus       String   @default("PENDING") // PENDING, PAID, PARTIAL, CREDIT, FAILED, REFUNDED
+  prescriptionStatus  String   @default("NOT_REQUIRED") // NOT_REQUIRED, UPLOADED, UNDER_REVIEW, APPROVED, PARTIALLY_APPROVED, REJECTED
+  deliveryStatus      String   @default("PENDING") // PENDING, ASSIGNED, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, FAILED
+  subtotal            Float
+  discountTotal       Float    @default(0)
+  taxTotal            Float    @default(0)
+  deliveryCharge      Float    @default(0)
+  grandTotal          Float
+  couponCode          String?
+  loyaltyPointsUsed   Int      @default(0)
+  paymentMethod       String   // UPI, CARD, NET_BANKING, COD, CREDIT_ACCOUNT, NEFT
+  deliveryAddressJson String
+  deliverySlot        String   @default("Standard Same-Day")
+  deliveryOtp         String?
+  riderId             String?
+  rider               User?    @relation("RiderOrders", fields: [riderId], references: [id])
+  riderLat            Float?
+  riderLng            Float?
+  riderHeading        Float?
+  riderLocationUpdatedAt DateTime?
+  destinationLat      Float?
+  destinationLng      Float?
+  proofOfDeliveryUrl  String?
+  failedReason        String?
+  cancellationReason  String?
+  customerNotes       String?
+  internalNotes       String?
+  idempotencyKey      String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  items               OrderItem[]
+  prescriptions       Prescription[]
+  payments            Payment[]
+  invoice             Invoice?
+  returnRequests      ReturnRequest[]
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id])
+  batchId    String?
+  batch      Batch?  @relation(fields: [batchId], references: [id])
+  quantity   Int
+  freeQty    Int     @default(0)
+  unitRate   Float
+  discount   Float   @default(0)
+  gstRate    Float
+  taxAmount  Float
+  lineTotal  Float
+  isPicked   Boolean @default(false)
+}
+
+model Prescription {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation("CustomerPrescriptions", fields: [userId], references: [id])
+  orderId          String?
+  order            Order?    @relation(fields: [orderId], references: [id])
+  fileUrl          String
+  fileType         String    @default("IMAGE") // IMAGE, PDF
+  doctorName       String?
+  doctorRegNo      String?
+  prescriptionDate DateTime?
+  diagnosis        String?
+  status           String    @default("UPLOADED") // UPLOADED, UNDER_REVIEW, APPROVED, PARTIALLY_APPROVED, REJECTED, EXPIRED
+  verifiedById     String?
+  verifiedBy       User?     @relation("PharmacistVerifications", fields: [verifiedById], references: [id])
+  remarks          String?
+  validUntil       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id])
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  method         String
+  amount         Float
+  status         String   @default("PENDING") // PENDING, SUCCESS, FAILED, REFUNDED
+  gatewayRef     String?
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  invoiceType   String   // RETAIL_BILL, WHOLESALE_TAX_INVOICE, CREDIT_NOTE
+  customerGstin String?
+  placeOfSupply String   @default("West Bengal (19)")
+  subtotal      Float
+  cgst          Float
+  sgst          Float
+  igst          Float    @default(0)
+  totalAmount   Float
+  status        String   @default("ISSUED") // ISSUED, CANCELLED
+  createdAt     DateTime @default(now())
+}
+
+model ReturnRequest {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id])
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  quantity     Int
+  returnType   String   // DAMAGED, WRONG_PRODUCT, SHORT_SUPPLY, EXPIRED, QUALITY_COMPLAINT, EXCESS_STOCK
+  reason       String
+  status       String   @default("REQUESTED") // REQUESTED, APPROVED, PICKUP_SCHEDULED, INSPECTED, CREDITED, REJECTED
+  refundAmount Float    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ==========================================
+// 4. DELIVERY, OFFERS, NOTIFICATIONS & AUDIT
+// ==========================================
+
+model DeliveryArea {
+  id                    String  @id @default(cuid())
+  pinCode               String  @unique
+  areaName              String
+  district              String
+  city                  String
+  isServiceable         Boolean @default(true)
+  deliveryCharge        Float   @default(30)
+  freeDeliveryThreshold Float   @default(149)
+  sameDayAvailable      Boolean @default(true)
+}
+
+model Coupon {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  description   String
+  discountType  String   // PERCENT, FLAT
+  discountValue Float
+  minOrderValue Float    @default(0)
+  maxDiscount   Float?
+  storefront    String   @default("RETAIL") // RETAIL, WHOLESALE, BOTH
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   String   // IN_APP, WHATSAPP, SMS, EMAIL, PUSH
+  title     String
+  body      String
+  status    String   @default("SENT")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String   // LOGIN, PRICE_CHANGE, STOCK_ADJUST, RX_VERIFY, ORDER_CANCEL, CREDIT_OVERRIDE, ROLE_CHANGE
+  entity    String
+  entityId  String
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model PromoBanner {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  badge     String?
+  imageUrl  String
+  ctaLabel  String?
+  ctaLink   String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StaffProfile {
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeCode           String?   @unique
+  department             String?
+  designation            String?
+  employmentType         String    @default("FULL_TIME") // FULL_TIME, PART_TIME, CONTRACT, PARTNER
+  shiftTiming            String?
+  dateOfJoining          DateTime?
+  address                String?
+  emergencyContactName   String?
+  emergencyContactPhone  String?
+  governmentIdType       String?   // AADHAAR, PAN, VOTER_ID, PASSPORT
+  governmentIdNumber     String?
+  pharmacistRegNo        String?
+  bankAccountNumber      String?
+  bankIfsc               String?
+  upiId                  String?
+  partnerAgency          String?
+  vehicleType            String?   // BIKE, SCOOTER, VAN, CYCLE, FOOT
+  vehicleNumber          String?
+  drivingLicenceNo       String?
+  drivingLicenceExpiry   DateTime?
+  assignedZones          String?
+  isAvailableForDispatch Boolean   @default(true)
+  baseSalaryOrPayout     Float     @default(0)
+  notes                  String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model OfferNotification {
+  id               String   @id @default(cuid())
+  title            String
+  body             String
+  badge            String?
+  promoCode        String?
+  targetStorefront String   @default("ALL") // ALL, RETAIL, WHOLESALE
+  category         String?
+  imageUrl         String?
+  isActive         Boolean  @default(true)
+  sentById         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive, createdAt])
+}
